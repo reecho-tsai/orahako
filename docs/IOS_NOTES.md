@@ -15,6 +15,44 @@
   - iOS 文件图库写入
 - iOS Bundle 组合已声明与 Android 默认组合相同的能力集合
 
+## 模拟器逐项验收记录
+
+本轮验收日期为 2026-12-29 UTC，使用 Xcode `App` scheme 在 iPhone 17、iOS 27.3 模拟器上执行。模拟器 UUID 为 `028DBCDB-403F-4AFD-8DF0-6E9CFB248FAD`。
+
+### 启动与桥接
+
+- Xcode 构建通过，应用成功安装并运行。
+- 完成首次启动向导，选择“仅本地运行”并进入演示模式。
+- 在“关于”页面进入 Debug Lab。
+- Debug 概览显示 `原生应用`、宿主平台 `ios`、`15 项能力`，设备信息为 `Apple · iPhone18,3 · 27.3`。
+- 登录页曾使用测试账号验证真实学校登录，接口返回未识别的登录流程异常，未将账号信息写入代码或文档。为隔离原生能力，后续验收使用演示模式。
+
+### 能力调用结果
+
+以下调用均从 Debug Lab 发起，结果卡片显示成功：
+
+| 能力 | 调用 | 结果 |
+| --- | --- | --- |
+| `calendar.sync@1` | `checkPermissions`、`requestPermissions` | 调用成功，拒绝系统日历权限后返回 `granted: false` |
+| `notifications.core@1` | `checkPermissions`、`requestPermissions` | 调用成功，拒绝系统通知权限后返回 `granted: false` |
+| `reminders.classes@1` | `checkLiveUpdateSupport`、`debug` | 调用成功，模拟器返回 `supported: false`、`scheduled: false` |
+| `native.geolocation@1` | `checkPermissions` | 调用成功，模拟器返回 `granted: false` |
+| `native.motion@1` | `getCapabilities` | 调用成功，模拟器返回传感器不可用，间隔配置为 16–1000 ms |
+| `native.media-playback@1` | `getState` | 调用成功，初始状态为 `idle`，无当前音轨 |
+| `background.tasks@1` | `status` | 调用成功，任务列表为空 |
+| `widgets.generic@1` | `list` | 调用成功，返回 `schedule` 和 `exam` Widget 描述 |
+| `native.ota@1` | `current` | 调用成功，当前版本为内置版本 |
+
+Debug 概览同时确认以下能力已被宿主注册：
+
+`native.webview@1`、`native.files@1`、`native.secure-storage@1`、`native.haptics@1`、`native.geolocation@1`、`notifications.core@1`、`native.motion@1`、`native.media-playback@1`、`calendar.sync@1`、`reminders.classes@1`、`background.tasks@1`、`widgets.generic@1`、`widgets.schedule@1`、`widgets.exam@1`、`native.ota@1`。
+
+模拟器未执行文件图库写入、远程音频加载、日历写入和 OTA 切换等有副作用的按钮。真机验收仍需在个人 iPhone 上重新执行权限授权、EventKit 写入、定位和传感器采样。
+
+### 本轮修复
+
+Capacitor 9 会在 `webViewConfiguration(for:)` 返回后替换 `WKUserContentController`。原生桥脚本改为在 `webView(with:configuration:)` 中注入，确保宿主桥在 Capacitor 初始化完成后仍然存在。对应提交为 `fae48e42`。
+
 ## 真机调试
 
 在仓库根目录执行：
