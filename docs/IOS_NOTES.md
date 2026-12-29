@@ -59,6 +59,7 @@ Capacitor 9 会在 `webViewConfiguration(for:)` 返回后替换 `WKUserContentCo
 - Widget Bundle 现在包含 `schedule`、`tomorrow`、`exam` 和 `exam-compact` 四个实际 ID，与课程和考试插件的同步列表一致。
 - iOS 原生宿主的 Widget 列表与清理逻辑已同步这四个 ID。
 - Widget 快照现在能读取课程名称、教室、考试名称、考试时间和考试地点。课程 Widget 会按当前日或明日筛选课程，考试 Widget 会显示首场考试摘要。
+- 在 iPhone 17、iOS 27.3 模拟器的主屏添加 Widget 界面中，已实际发现课程、明日课程、考试安排和近期考试四个入口，课程与明日课程均提供小号和中号预览。通过未签名 `simctl` 安装时 App Group 不可用，因此主屏现有 Widget 显示占位内容，签名运行后才会读取真实快照。
 - 之前的模拟器构建只返回 `schedule` 和 `exam`，所以 `tomorrow` 和 `exam-compact` 会出现空白或无法添加。这是本次修复的直接原因。
 
 ## 真机调试
