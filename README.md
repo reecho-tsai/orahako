@@ -34,6 +34,18 @@ API v1 将通用契约与内核、运行时服务、教务能力、客户端 UI�
 
 从 [GitHub Releases](https://github.com/Youwenqwq/orahako/releases) 下载未签名安装包（`app-harmony-*-unsigned.hap`），通过社区自签工具（支持电脑或 Android 手机无线调试连接）或 DevEco Studio 自动签名安装。安装后同样支持应用内 Web OTA 热更新，详细步骤见 [HarmonyOS NEXT 体验与安装指南](docs/HARMONY_INSTALL.md)。
 
+### iOS（开发预览）
+
+仓库已包含 Capacitor iOS 工程骨架，使用 Swift Package Manager 和 iOS 16.0 作为最低部署版本。先构建 Web 资源并同步到 iOS 工程，再用 Xcode 打开。
+
+```sh
+pnpm run build
+pnpm exec cap sync ios
+pnpm exec cap open ios
+```
+
+详细的开发流程和当前原生能力边界见 [iOS 原生壳前置准备](docs/IOS_NOTES.md)。
+
 ### Web / PWA
 
 酸橙盒 Web 端为纯静态导出产物，可自行托管到任意静态站点服务（GitHub Pages、Cloudflare Pages、EdgeOne Makers、Nginx 等），并在浏览器菜单中选择“添加到主屏幕”作为 PWA 使用：

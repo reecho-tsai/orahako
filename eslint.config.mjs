@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "harmony/**/build/**",
     "harmony/entry/src/main/resources/rawfile/web/**",
     "harmony/entry/src/main/resources/rawfile/orahako-host-bridge.js",
+    "ios/App/App/public/**",
+    "ios/App/CapApp-SPM/.swiftpm/**",
     // Separate project
     "website/**",
 	// Configs
