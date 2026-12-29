@@ -93,15 +93,15 @@ private let orahakoHostBridgeScript = #"""
 """#
 
 public final class OrahakoBridgeViewController: CAPBridgeViewController {
-    override public func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
-        let configuration = super.webViewConfiguration(for: instanceConfiguration)
-        let script = WKUserScript(
-            source: orahakoHostBridgeScript,
-            injectionTime: .atDocumentStart,
-            forMainFrameOnly: true
+    override public func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        configuration.userContentController.addUserScript(
+            WKUserScript(
+                source: orahakoHostBridgeScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
         )
-        configuration.userContentController.addUserScript(script)
-        return configuration
+        return super.webView(with: frame, configuration: configuration)
     }
 
     override public func capacitorDidLoad() {
