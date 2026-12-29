@@ -40,7 +40,7 @@
 | `native.motion@1` | `getCapabilities` | 调用成功，模拟器返回传感器不可用，间隔配置为 16–1000 ms |
 | `native.media-playback@1` | `getState` | 调用成功，初始状态为 `idle`，无当前音轨 |
 | `background.tasks@1` | `status` | 调用成功，任务列表为空 |
-| `widgets.generic@1` | `list` | 调用成功，返回 `schedule` 和 `exam` Widget 描述 |
+| `widgets.generic@1` | `list` | 旧版构建调用成功，返回 `schedule` 和 `exam`，本次修复后补齐四个 Widget ID |
 | `native.ota@1` | `current` | 调用成功，当前版本为内置版本 |
 
 Debug 概览同时确认以下能力已被宿主注册：
@@ -52,6 +52,14 @@ Debug 概览同时确认以下能力已被宿主注册：
 ### 本轮修复
 
 Capacitor 9 会在 `webViewConfiguration(for:)` 返回后替换 `WKUserContentController`。原生桥脚本改为在 `webView(with:configuration:)` 中注入，确保宿主桥在 Capacitor 初始化完成后仍然存在。对应提交为 `fae48e42`。
+
+## 小组件修复记录
+
+- Widget Extension 的最低 iOS 版本从 Xcode 模板误写的 27.3 改为 16.0，并对 iOS 17 的 `containerBackground` 保留了 iOS 16 的背景实现。
+- Widget Bundle 现在包含 `schedule`、`tomorrow`、`exam` 和 `exam-compact` 四个实际 ID，与课程和考试插件的同步列表一致。
+- iOS 原生宿主的 Widget 列表与清理逻辑已同步这四个 ID。
+- Widget 快照现在能读取课程名称、教室、考试名称、考试时间和考试地点。课程 Widget 会按当前日或明日筛选课程，考试 Widget 会显示首场考试摘要。
+- 之前的模拟器构建只返回 `schedule` 和 `exam`，所以 `tomorrow` 和 `exam-compact` 会出现空白或无法添加。这是本次修复的直接原因。
 
 ## 真机调试
 
