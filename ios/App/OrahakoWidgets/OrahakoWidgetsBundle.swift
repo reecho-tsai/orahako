@@ -1,16 +1,10 @@
-//
-//  OrahakoWidgetsBundle.swift
-//  OrahakoWidgets
-//
-//  Created by 蔡润培 on 2026/12/30.
-//
-
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct OrahakoWidgetsBundle: WidgetBundle {
     var body: some Widget {
-        OrahakoWidgets()
+        OrahakoScheduleWidget()
+        OrahakoExamWidget()
     }
 }
