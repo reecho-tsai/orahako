@@ -5,6 +5,8 @@ import WidgetKit
 struct OrahakoWidgetsBundle: WidgetBundle {
     var body: some Widget {
         OrahakoScheduleWidget()
+        OrahakoTomorrowWidget()
         OrahakoExamWidget()
+        OrahakoExamCompactWidget()
     }
 }

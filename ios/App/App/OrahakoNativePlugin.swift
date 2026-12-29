@@ -804,7 +804,13 @@ private final class OrahakoWidgetCapability: OrahakoCapability {
 
     func invoke(method: String, payload: OrahakoJSON, completion: @escaping (Result<OrahakoJSON, Error>) -> Void) {
         switch method {
-        case "list": completion(.success(["widgets": [["id": "schedule", "provider": "OrahakoWidget", "capability": "widgets.schedule"], ["id": "exam", "provider": "OrahakoWidget", "capability": "widgets.exam"]]]))
+        case "list":
+            completion(.success(["widgets": [
+                ["id": "schedule", "provider": "OrahakoWidget", "capability": "widgets.schedule"],
+                ["id": "tomorrow", "provider": "OrahakoWidget", "capability": "widgets.schedule"],
+                ["id": "exam", "provider": "OrahakoWidget", "capability": "widgets.exam"],
+                ["id": "exam-compact", "provider": "OrahakoWidget", "capability": "widgets.exam"],
+            ]]))
         case "pin": completion(.success(["added": false]))
         case "update", "sync":
             if let widget = payload["widget"] as? String { defaults.set(payload, forKey: "widget.\(widget)") }
@@ -814,7 +820,7 @@ private final class OrahakoWidgetCapability: OrahakoCapability {
             if let settings = payload["settings"] { defaults.set(settings, forKey: "widget.settings.\(payload["widget"] as? String ?? id)") }; WidgetCenter.shared.reloadAllTimelines(); completion(.success([:]))
         case "clear":
             let widgets: [String] = (payload["widget"] as? String).map { [$0] }
-                ?? ["schedule", "exam", "widgets.generic", "widgets.schedule", "widgets.exam"]
+                ?? ["schedule", "tomorrow", "exam", "exam-compact", "widgets.generic", "widgets.schedule", "widgets.exam"]
             for widget in widgets {
                 defaults.removeObject(forKey: "widget.\(widget)")
                 defaults.removeObject(forKey: "widget.snapshot.\(widget)")
