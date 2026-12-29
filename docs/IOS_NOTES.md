@@ -49,6 +49,8 @@ Debug 概览同时确认以下能力已被宿主注册：
 
 模拟器未执行文件图库写入、远程音频加载、日历写入和 OTA 切换等有副作用的按钮。真机验收仍需在个人 iPhone 上重新执行权限授权、EventKit 写入、定位和传感器采样。
 
+模拟器使用未签名构建或 `Sign to Run Locally` 时，Keychain 可能没有 `application-identifier` entitlement。此时二次验证完成后保存 CAS 凭据会返回 `OSStatus error -34018`（`errSecMissingEntitlement`），短信流程本身已经成功。个人 iPhone 必须在 Xcode 中选择自己的 Development Team 并使用自动签名运行，不能使用 `CODE_SIGNING_ALLOWED=NO` 的构建来验证 secure storage。
+
 ### 本轮修复
 
 Capacitor 9 会在 `webViewConfiguration(for:)` 返回后替换 `WKUserContentController`。原生桥脚本改为在 `webView(with:configuration:)` 中注入，确保宿主桥在 Capacitor 初始化完成后仍然存在。对应提交为 `fae48e42`。
