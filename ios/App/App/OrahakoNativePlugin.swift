@@ -813,7 +813,15 @@ private final class OrahakoWidgetCapability: OrahakoCapability {
         case "settings":
             if let settings = payload["settings"] { defaults.set(settings, forKey: "widget.settings.\(payload["widget"] as? String ?? id)") }; WidgetCenter.shared.reloadAllTimelines(); completion(.success([:]))
         case "clear":
-            if let widget = payload["widget"] as? String { defaults.removeObject(forKey: "widget.\(widget)"); defaults.removeObject(forKey: "widget.snapshot.\(widget)") } else { defaults.removePersistentDomain(forName: "group.me.uwen.orahako") }; WidgetCenter.shared.reloadAllTimelines(); completion(.success([:]))
+            let widgets: [String] = (payload["widget"] as? String).map { [$0] }
+                ?? ["schedule", "exam", "widgets.generic", "widgets.schedule", "widgets.exam"]
+            for widget in widgets {
+                defaults.removeObject(forKey: "widget.\(widget)")
+                defaults.removeObject(forKey: "widget.snapshot.\(widget)")
+                defaults.removeObject(forKey: "widget.settings.\(widget)")
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+            completion(.success([:]))
         case "reconcile": WidgetCenter.shared.reloadAllTimelines(); completion(.success([:]))
         default: completion(.failure(OrahakoCapabilityError.unknownMethod(method)))
         }
