@@ -465,6 +465,7 @@ export interface OnboardingWizardInject {
   readonly importCustomPlugin?: (file: Blob) => Promise<OnboardingImportPluginResult>
   readonly activateSchoolChoice: (school: OnboardingSchoolChoice) => Promise<void>
   readonly checkNotificationPermission?: () => Promise<boolean>
+  readonly openNotificationSettings?: () => Promise<boolean>
   readonly checkExactAlarmPermission?: () => Promise<boolean>
   readonly checkBatteryOptimization?: () => Promise<boolean>
   readonly requestNotificationPermission: () => Promise<boolean>
@@ -1477,16 +1478,27 @@ export const OnboardingWizard: SlotComponent<OnboardingWizardProps> = (props) =>
                             size="sm"
                             className="rounded-lg transition-all duration-200 active:scale-[0.97]"
                             disabled={result === true || Boolean(permissionBusy) || exiting}
-                            onClick={() =>
+                            onClick={() => {
+                              if (
+                                permission.id === "notifications" &&
+                                result === false &&
+                                props.openNotificationSettings
+                              ) {
+                                void props.openNotificationSettings()
+                                return
+                              }
                               void requestPermission(permission.id, permission.request)
-                            }
+                            }}
                           >
                             {busy ? <Spinner data-icon="inline-start" /> : null}
                             {result === true ? <Check data-icon="inline-start" /> : null}
                             {result === true
                               ? t("enabled")
                               : result === false
-                                ? t("retry")
+                                ? permission.id === "notifications" &&
+                                  props.openNotificationSettings
+                                  ? t("openSettings")
+                                  : t("retry")
                                 : t("allow")}
                           </Button>
                         </div>

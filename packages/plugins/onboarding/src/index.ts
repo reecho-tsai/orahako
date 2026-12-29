@@ -357,6 +357,19 @@ export const onboardingPlugin = definePlugin({
       }
     }
 
+    const openNativeNotificationSettings = async (): Promise<boolean> => {
+      if (!native.isNative || !native.capabilities.has("notifications.core@1")) return false
+      try {
+        const result = await native.capabilities.invoke<{ opened?: boolean }>(
+          "notifications.core@1",
+          "openNotificationSettings"
+        )
+        return result?.opened === true
+      } catch {
+        return false
+      }
+    }
+
     slots.inject("shell.overlay", () =>
       slots.register(
         {
@@ -409,6 +422,7 @@ export const onboardingPlugin = definePlugin({
             importCustomPlugin,
             activateSchoolChoice,
             checkNotificationPermission: () => checkNativePermission("checkPermissions", "granted"),
+            openNotificationSettings: native.isNative ? openNativeNotificationSettings : undefined,
             checkExactAlarmPermission: () =>
               checkNativePermission("checkExactAlarmPermission", "granted"),
             checkBatteryOptimization: () =>
