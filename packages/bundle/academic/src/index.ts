@@ -12,6 +12,7 @@ export const academicBundle = defineBundle({
   defaults: { landing: "overview" },
   nativeCapabilities: {
     android: [...ACADEMIC_NATIVE_CAPABILITIES],
+    ios: [...ACADEMIC_NATIVE_CAPABILITIES],
     harmony: [...ACADEMIC_NATIVE_CAPABILITIES],
   },
   plugins: [

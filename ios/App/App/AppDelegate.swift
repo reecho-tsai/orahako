@@ -1,8 +1,12 @@
 import UIKit
 import Capacitor
+import BackgroundTasks
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: "me.uwen.orahako.background.refresh", using: nil) { task in
+            OrahakoNativePlugin.handleBackgroundTask(task)
+        }
         return true
     }
 

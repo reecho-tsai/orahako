@@ -18,6 +18,7 @@ export const platformBundle = defineBundle({
   defaults: { shell: "orahako.shell:default" },
   nativeCapabilities: {
     android: [...SHARED_PLATFORM_NATIVE_CAPABILITIES, "background.tasks@1"],
+    ios: [...SHARED_PLATFORM_NATIVE_CAPABILITIES, "background.tasks@1"],
     harmony: [...SHARED_PLATFORM_NATIVE_CAPABILITIES],
   },
   optionalNativeCapabilities: { harmony: ["native.immersive-material@1"] },
