@@ -1,14 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react"
 import {
   AlarmClock,
+  Activity,
   Bell,
+  Boxes,
   Calendar,
   ChevronDown,
   Copy,
   Cpu,
   FileDown,
   Globe,
+  Music,
   MapPin,
+  RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
@@ -105,6 +109,9 @@ function formatResult(value: unknown): string {
     return String(value)
   }
 }
+
+const DEBUG_IMAGE_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
 
 function DiagnosticRow({
   label,
@@ -405,6 +412,21 @@ export const DebugPage: SlotComponent<DebugPageProps> = (props) => {
                           "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Orahako//Debug//EN\r\nEND:VCALENDAR\r\n",
                       }),
                   },
+                  {
+                    id: "files-gallery",
+                    label: t("debug.actionFilesGallery"),
+                    invokeLabel: "native.files@1.saveImageToGallery",
+                    run: () =>
+                      invokeCapability("native.files@1", "saveImageToGallery", {
+                        base64: DEBUG_IMAGE_BASE64,
+                      }),
+                  },
+                  {
+                    id: "files-clear",
+                    label: t("debug.actionFilesClear"),
+                    invokeLabel: "native.files@1.clearDirectory",
+                    run: () => invokeCapability("native.files@1", "clearDirectory"),
+                  },
                 ],
               },
             ]
@@ -450,6 +472,215 @@ export const DebugPage: SlotComponent<DebugPageProps> = (props) => {
                     label: t("debug.actionWebViewCheck"),
                     invokeLabel: "native.webview@1.check",
                     run: () => invokeCapability("native.webview@1", "check"),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("native.haptics@1")
+          ? [
+              {
+                capId: "native.haptics@1",
+                title: t("debug.groupHaptics"),
+                icon: <SlidersHorizontal className="size-4" />,
+                actions: [
+                  {
+                    id: "haptics-capabilities",
+                    label: t("debug.actionHapticsCapabilities"),
+                    invokeLabel: "native.haptics@1.getCapabilities",
+                    run: () => invokeCapability("native.haptics@1", "getCapabilities"),
+                  },
+                  {
+                    id: "haptics-perform",
+                    label: t("debug.actionHapticsPerform"),
+                    invokeLabel: "native.haptics@1.perform(confirm)",
+                    run: () =>
+                      invokeCapability("native.haptics@1", "perform", { effect: "confirm" }),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("native.motion@1")
+          ? [
+              {
+                capId: "native.motion@1",
+                title: t("debug.groupMotion"),
+                icon: <Activity className="size-4" />,
+                actions: [
+                  {
+                    id: "motion-capabilities",
+                    label: t("debug.actionMotionCapabilities"),
+                    invokeLabel: "native.motion@1.getCapabilities",
+                    run: () => invokeCapability("native.motion@1", "getCapabilities"),
+                  },
+                  {
+                    id: "motion-start",
+                    label: t("debug.actionMotionStart"),
+                    invokeLabel: "native.motion@1.start",
+                    run: () =>
+                      invokeCapability("native.motion@1", "start", {
+                        sensors: ["accelerometer", "gyroscope", "gameRotationVector"],
+                        intervalMs: 100,
+                      }),
+                  },
+                  {
+                    id: "motion-stop",
+                    label: t("debug.actionMotionStop"),
+                    invokeLabel: "native.motion@1.stop",
+                    run: () => invokeCapability("native.motion@1", "stop"),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("native.media-playback@1")
+          ? [
+              {
+                capId: "native.media-playback@1",
+                title: t("debug.groupMedia"),
+                icon: <Music className="size-4" />,
+                actions: [
+                  {
+                    id: "media-set-track",
+                    label: t("debug.actionMediaSetTrack"),
+                    invokeLabel: "native.media-playback@1.setTrack",
+                    run: () =>
+                      invokeCapability("native.media-playback@1", "setTrack", {
+                        trackId: "debug-audio",
+                        title: "Orahako Debug Audio",
+                        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                        playing: false,
+                      }),
+                  },
+                  {
+                    id: "media-state",
+                    label: t("debug.actionMediaState"),
+                    invokeLabel: "native.media-playback@1.getState",
+                    run: () => invokeCapability("native.media-playback@1", "getState"),
+                  },
+                  {
+                    id: "media-stop",
+                    label: t("debug.actionMediaStop"),
+                    invokeLabel: "native.media-playback@1.stop",
+                    run: () => invokeCapability("native.media-playback@1", "stop"),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("background.tasks@1")
+          ? [
+              {
+                capId: "background.tasks@1",
+                title: t("debug.groupBackground"),
+                icon: <Cpu className="size-4" />,
+                actions: [
+                  {
+                    id: "background-register",
+                    label: t("debug.actionBackgroundRegister"),
+                    invokeLabel: "background.tasks@1.register",
+                    run: () =>
+                      invokeCapability("background.tasks@1", "register", {
+                        pluginId: "orahako.debug",
+                        taskId: "physical-device-probe",
+                        script:
+                          "globalThis.__orahakoBackgroundTask = function(ctx, payload) { return { ok: true, taskId: ctx.taskId, payload: payload }; };",
+                        intervalMinutes: 15,
+                        payload: { source: "debug-lab" },
+                      }),
+                  },
+                  {
+                    id: "background-run",
+                    label: t("debug.actionBackgroundRun"),
+                    invokeLabel: "background.tasks@1.runNow",
+                    run: () =>
+                      invokeCapability("background.tasks@1", "runNow", {
+                        pluginId: "orahako.debug",
+                        taskId: "physical-device-probe",
+                      }),
+                  },
+                  {
+                    id: "background-status",
+                    label: t("debug.actionBackgroundStatus"),
+                    invokeLabel: "background.tasks@1.status",
+                    run: () => invokeCapability("background.tasks@1", "status"),
+                  },
+                  {
+                    id: "background-clear",
+                    label: t("debug.actionBackgroundClear"),
+                    invokeLabel: "background.tasks@1.clearPlugin",
+                    run: () =>
+                      invokeCapability("background.tasks@1", "clearPlugin", {
+                        pluginId: "orahako.debug",
+                      }),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("widgets.generic@1")
+          ? [
+              {
+                capId: "widgets.generic@1",
+                title: t("debug.groupWidgets"),
+                icon: <Boxes className="size-4" />,
+                actions: [
+                  {
+                    id: "widgets-list",
+                    label: t("debug.actionWidgetsList"),
+                    invokeLabel: "widgets.generic@1.list",
+                    run: () => invokeCapability("widgets.generic@1", "list"),
+                  },
+                  {
+                    id: "widgets-update",
+                    label: t("debug.actionWidgetsUpdate"),
+                    invokeLabel: "widgets.generic@1.update",
+                    run: () =>
+                      invokeCapability("widgets.generic@1", "update", {
+                        widget: "schedule",
+                        snapshot: {
+                          title: "Orahako Debug",
+                          subtitle: "Physical iPhone",
+                          updatedAt: new Date().toISOString(),
+                        },
+                      }),
+                  },
+                  {
+                    id: "widgets-clear",
+                    label: t("debug.actionWidgetsClear"),
+                    invokeLabel: "widgets.generic@1.clear",
+                    run: () =>
+                      invokeCapability("widgets.generic@1", "clear", { widget: "schedule" }),
+                  },
+                ],
+              },
+            ]
+          : []),
+        ...(capIds.has("native.ota@1")
+          ? [
+              {
+                capId: "native.ota@1",
+                title: t("debug.groupOta"),
+                icon: <RefreshCw className="size-4" />,
+                actions: [
+                  {
+                    id: "ota-current",
+                    label: t("debug.actionOtaCurrent"),
+                    invokeLabel: "native.ota@1.current",
+                    run: () => invokeCapability("native.ota@1", "current"),
+                  },
+                  {
+                    id: "ota-set-next",
+                    label: t("debug.actionOtaSetNext"),
+                    invokeLabel: "native.ota@1.setNext",
+                    run: () => invokeCapability("native.ota@1", "setNext", { id: "debug-probe" }),
+                  },
+                  {
+                    id: "ota-reset",
+                    label: t("debug.actionOtaReset"),
+                    invokeLabel: "native.ota@1.reset",
+                    run: () => invokeCapability("native.ota@1", "reset"),
                   },
                 ],
               },
