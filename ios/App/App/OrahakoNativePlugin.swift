@@ -241,9 +241,19 @@ private final class OrahakoFilesCapability: OrahakoCapability {
     let id = "native.files"
     let version = 1
     let methods = ["downloadApk", "installApk", "clearDirectory", "saveImageToGallery", "exportTextFile"]
-    let config: OrahakoJSON = ["galleryDirectory": "Orahako"]
+    let config: OrahakoJSON = ["apkDirectory": "orahako_apk_update", "galleryDirectory": "Orahako", "fileNamePrefix": "orahako"]
 
     func invoke(method: String, payload: OrahakoJSON, completion: @escaping (Result<OrahakoJSON, Error>) -> Void) {
+        if method == "clearDirectory" {
+            let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("orahako_apk_update", isDirectory: true)
+            try? FileManager.default.removeItem(at: directory)
+            completion(.success(["cleared": true]))
+            return
+        }
+        if method == "exportTextFile" {
+            exportTextFile(payload, completion: completion)
+            return
+        }
         guard method == "saveImageToGallery" else {
             completion(.failure(OrahakoCapabilityError.unavailable("iOS files method is not available in the debug host: \(method)")))
             return
@@ -266,6 +276,22 @@ private final class OrahakoFilesCapability: OrahakoCapability {
                 else { completion(.failure(OrahakoCapabilityError.unavailable("Image was not saved"))) }
             }
         }
+    }
+
+    private func exportTextFile(_ payload: OrahakoJSON, completion: @escaping (Result<OrahakoJSON, Error>) -> Void) {
+        guard let content = payload["content"] as? String else { completion(.failure(OrahakoCapabilityError.invalidArgument("content must be a string"))); return }
+        let fileName = (payload["fileName"] as? String)?.isEmpty == false ? payload["fileName"] as! String : "orahako-export.txt"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        do {
+            try Data(content.utf8).write(to: url, options: .atomic)
+            guard let presenter = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController else {
+                completion(.success(["fileName": fileName, "savedToDownloads": false, "shared": false])); return
+            }
+            let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            if let popover = activity.popoverPresentationController { popover.sourceView = presenter.view; popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1) }
+            presenter.present(activity, animated: true)
+            completion(.success(["fileName": fileName, "savedToDownloads": false, "shared": true]))
+        } catch { completion(.failure(error)) }
     }
 }
 
