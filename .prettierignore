@@ -1,4 +1,5 @@
 dist/
+ios/App/App/public/
 node_modules/
 .next/
 .turbo/

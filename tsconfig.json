@@ -86,6 +86,7 @@
   "exclude": [
     "node_modules",
     "website",
+    "ios/App/App/public",
     "android",
     "harmony",
     "packages/core",
